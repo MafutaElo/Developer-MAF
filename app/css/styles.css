@@ -172,3 +172,55 @@ button{font-family:inherit;cursor:pointer}
   .agent-heading p{display:none}
   .form-grid{grid-template-columns:1fr}
 }
+
+/* ══════════ BASE CENTRALE (Supabase) ══════════ */
+.central-overlay{position:fixed;inset:0;z-index:55;background:rgba(11,46,33,.62);backdrop-filter:blur(5px);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:28px 18px}
+.central-overlay[hidden]{display:none}
+.central-shell{background:var(--cream);border-radius:18px;width:100%;max-width:1180px;box-shadow:var(--shadow);overflow:hidden;animation:msgIn .25s ease}
+.central-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px;background:var(--green-950);color:#eef3ec}
+.central-head h2{font-family:Georgia,serif;font-size:18px;letter-spacing:.03em}
+.central-sub{font-size:11px;color:#9dbfa9;margin-top:4px}
+.central-sub code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:4px}
+.central-head .icon-btn{background:transparent;border-color:rgba(255,255,255,.25);color:#eef3ec}
+.central-head .icon-btn:hover{background:rgba(255,255,255,.12)}
+
+.central-auth{display:grid;place-items:center;padding:40px 20px}
+.central-auth-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;max-width:440px;width:100%;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 18px rgba(11,46,33,.08)}
+.central-auth-card h3{font-family:Georgia,serif;color:var(--green-900);font-size:17px}
+.central-auth-card p{font-size:12px;color:var(--muted);line-height:1.6}
+.central-auth-actions{display:flex;gap:10px;flex-wrap:wrap}
+.central-auth-note{font-size:11.5px;color:var(--muted);min-height:16px}
+
+.central-dash{padding:18px 22px 24px}
+.central-dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.central-user{font-size:12px;font-weight:700;color:var(--green-900);background:#eef4ec;border:1px solid #dde8d5;border-radius:8px;padding:7px 12px}
+.central-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;box-shadow:0 2px 8px rgba(11,46,33,.05)}
+.stat-num{font-family:Georgia,serif;font-size:30px;color:var(--green-800)}
+.stat-label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.stat-hint{font-size:10px;color:#9aa795;margin-top:3px}
+.central-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.central-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.central-card h3{font-family:Georgia,serif;font-size:14px;color:var(--green-900);margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.central-card-note{font-family:inherit;font-size:9.5px;font-weight:400;color:var(--muted);letter-spacing:.02em}
+.central-table-wrap{overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:10px}
+.central-table{width:100%;border-collapse:collapse;font-size:11px}
+.central-table th{position:sticky;top:0;background:var(--green-950);color:#e9f2ea;text-align:left;padding:8px 10px;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+.central-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.central-table tr:last-child td{border-bottom:none}
+.mono{font-family:Consolas,monospace;font-size:10px}
+.central-empty{text-align:center;color:var(--muted);padding:18px}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;background:#eceadf;color:#6b6547}
+.pill-en_attente_validation{background:#fdf0cd;color:#8a6d14}
+.pill-actif{background:#dcf5e4;color:#177245}
+.pill-elevee{background:#fde3d3;color:#b23a2e}
+.pill-critique{background:#b23a2e;color:#fff}
+.pill-moyenne{background:#fdf0cd;color:#8a6d14}
+.pill-faible{background:#eceadf;color:#6b6547}
+.pill-exemple{background:#e7e2f7;color:#524a8a;margin-left:4px}
+.central-form{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.central-form h4{font-size:12px;color:var(--green-900);letter-spacing:.05em;text-transform:uppercase}
+.central-form input,.central-form select,.central-form textarea{border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12px;font-family:inherit;outline:none;background:#fffef9}
+.central-form input:focus,.central-form select:focus,.central-form textarea:focus{border-color:var(--green-600)}
+.central-form-row{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px}
+@media (max-width:900px){.central-stats{grid-template-columns:repeat(2,1fr)}.central-grid{grid-template-columns:1fr}.central-form-row{grid-template-columns:1fr}}

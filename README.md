@@ -22,3 +22,13 @@ Puis ouvrir `http://localhost:8080`. Deux modes :
 - **Mode réel** : clé API **compatible OpenAI** saisie dans *Paramètres* (stockée uniquement dans le navigateur) — agent complet alimenté par le prompt système du module. Le bouton « Copier l'agent » copie le prompt complet pour une utilisation dans ChatGPT / GPT personnalisé.
 
 *Le contexte entreprise (entreprise, rôle, sites, priorités, devises) s'injecte via le bouton « Contexte » et reste dans votre navigateur (localStorage). Aucun backend, aucune donnée transmise à EDC.*
+
+## Base centrale Supabase (branchée)
+Le bouton **« Base centrale »** de l'application ouvre le socle central hébergé sur Supabase (projet `xpbclbgfqdeozpgwnszn`, UE West-3 Paris) :
+
+- Authentification interne (email/mot de passe) avec **RLS** : chacun ne voit que son périmètre ; Direction/administrateurs vision consolidée ; journaux réservés aux auditeurs/admins.
+- Tableau de bord : 25 départements · sites · registre des 9 agents IA (statuts) · problèmes ouverts.
+- **Déclaration de problème** depuis l'app : enregistrée dans la base et **journalisée automatiquement** (trigger `audit_logs`).
+- Détails complets : [`supabase/BASE-CENTRALE.md`](supabase/BASE-CENTRALE.md).
+
+> Les lignes marquées `EXEMPLE` (sites, 3 problèmes) sont des données de démonstration à remplacer lors du cadrage réel. Inscription libre activée temporairement pour l'onboarding — à désactiver ensuite (`disable_signup`).
