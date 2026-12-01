@@ -26,7 +26,13 @@
 
 ## Application
 
-Le panneau **« Base centrale »** de l'application (`app/`) permet : connexion interne, tableau de bord (25 départements · sites · registre agents · problèmes ouverts), liste du registre des agents, problèmes ouverts, **déclaration d'un problème** (enregistré et journalisé automatiquement).
+Le panneau **« Base centrale »** de l'application (`app/`) permet : connexion interne, tableau de bord (25 départements · sites · registre agents · problèmes ouverts), liste du registre des agents, problèmes ouverts, **déclaration d'un problème** (enregistré et journalisé automatiquement), et **Synthèse Direction Générale** : problèmes ouverts par département, priorités critiques/élevées, actions en retard, agents en attente de validation, **génération d'une note DG en Markdown** (téléchargeable, datée, sourcée, avec rubriques « Points nécessitant une décision » et « Limites et fiabilité »).
+
+## Onboarding des utilisateurs
+
+- Inscription email **activée avec auto-confirmation** le temps de l'onboarding. À chaque inscription, un profil `collaborateur` est créé automatiquement (trigger `on_auth_user_created`).
+- Pour promouvoir le premier compte en administrateur (règle : au moins un profil élevé), exécuter dans le SQL Editor Supabase : `update public.profiles set role_code='administrateur_general' where id = (select id from auth.users where email = 'VOTRE_EMAIL');`
+- Ensuite : désactiver l'inscription libre (`disable_signup = true`) et activer le MFA — à demander explicitement.
 
 ## Données d'exemple
 

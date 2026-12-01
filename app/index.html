@@ -175,6 +175,28 @@
 
       <div class="central-grid">
         <section class="central-card">
+          <h3>Synthèse Direction Générale <span class="central-card-note">consolidée depuis la base centrale · date d'export affichée · non certifiée</span></h3>
+          <div class="direction-bars" id="deptBars" aria-label="Problèmes ouverts par département"></div>
+          <div class="direction-columns">
+            <div class="direction-col">
+              <h4>Priorités critiques &amp; élevées</h4>
+              <ul class="direction-list" id="criticalList"></ul>
+            </div>
+            <div class="direction-col">
+              <h4>Actions en retard</h4>
+              <ul class="direction-list" id="lateActionsList"></ul>
+            </div>
+          </div>
+          <div class="direction-foot">
+            <span id="agentsPendingNote" class="central-card-note"></span>
+            <button class="btn ghost" id="btnExportNote">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+              <span>Générer la note DG (Markdown)</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="central-card">
           <h3>Registre des agents IA <span class="central-card-note">source : base centrale</span></h3>
           <div class="central-table-wrap"><table class="central-table" id="agentsTable"><thead><tr><th>Identifiant</th><th>Agent</th><th>Statut</th><th>Qualité</th></tr></thead><tbody></tbody></table></div>
         </section>

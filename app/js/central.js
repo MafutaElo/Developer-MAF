@@ -66,7 +66,7 @@ async function refreshDashboard() {
   if (!sbSession?.access_token) return;
   const t = sbSession.access_token;
   try {
-    const [depts, sites, agentsN, openProblems] = await Promise.all([
+    const [depts, sites, agentsN, openProblemsCount] = await Promise.all([
       sbCount('/rest/v1/departments?select=id', t),
       sbCount('/rest/v1/sites?select=id&active=eq.true', t),
       sbCount('/rest/v1/agents?select=id', t),
@@ -76,7 +76,7 @@ async function refreshDashboard() {
       ['Départements', depts, '25 cibles configurables'],
       ['Sites actifs', sites, 'multisite'],
       ['Agents IA au registre', agentsN, 'aucun actif sans validation'],
-      ['Problèmes ouverts', openProblems, 'registre §31']
+      ['Problèmes ouverts', openProblemsCount, 'registre §31']
     ].map(([label, n, hint]) => `<div class="stat-card"><div class="stat-num">${n}</div><div class="stat-label">${esc(label)}</div><div class="stat-hint">${esc(hint)}</div></div>`).join('');
 
     const agents = (await sbFetch('/rest/v1/agents?select=id,name,status,quality_status&order=id', { token: t })).data || [];
@@ -95,6 +95,78 @@ async function refreshDashboard() {
     sb$('#pbSite').innerHTML = '<option value="">Site…</option>' + siteRows.data.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
 
     sb$('#sbUserBadge').textContent = `Connecté : ${sbSession.user?.email || 'utilisateur habilité'}`;
+
+    /* ── Synthèse Direction Générale (données en direct) ── */
+    const today = new Date().toISOString().slice(0, 10);
+    const [openProblems, lateActions, unackAlerts] = await Promise.all([
+      sbFetch('/rest/v1/problems?select=ref,title,priority,status,due_date,created_at,is_example,departments(name)&status=not.in.(resolu,cloture,rejete)&order=priority.desc&limit=200', { token: t }),
+      sbFetch(`/rest/v1/actions?select=action,responsible,due_date,status,problems(ref,title)&due_date=lt.${today}&status=not.in.(faite,validee,rejetee)&order=due_date.asc&limit=50`, { token: t }),
+      sbCount('/rest/v1/alerts?select=id&acknowledged_at=is.null', t).catch(() => 0)
+    ]);
+    const pRows = openProblems.data || [];
+    const aRows = lateActions.data || [];
+
+    // Barres par département
+    const byDept = {};
+    pRows.forEach(p => { const d = p.departments?.name || 'Non rattaché'; byDept[d] = (byDept[d] || 0) + 1; });
+    const maxDept = Math.max(1, ...Object.values(byDept));
+    sb$('#deptBars').innerHTML = Object.entries(byDept).sort((a,b) => b[1]-a[1]).slice(0, 10).map(([dept, n]) =>
+      `<div class="bar-row"><span class="bar-label" title="${esc(dept)}">${esc(dept)}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.round(n / maxDept * 100)}%"></span></span><span class="bar-num">${n}</span></div>`).join('') || '<p class="central-empty">Aucun problème ouvert.</p>';
+
+    // Priorités critiques / élevées
+    const crit = pRows.filter(p => p.priority === 'critique' || p.priority === 'elevee').slice(0, 6);
+    sb$('#criticalList').innerHTML = crit.length
+      ? crit.map(p => `<li><span class="pill pill-${esc(p.priority)}">${esc(p.priority)}</span> <strong class="mono">${esc(p.ref)}</strong> ${esc(p.title)}${p.due_date ? ` <em>· échéance ${esc(p.due_date)}</em>` : ''}${p.is_example ? ' <span class="pill pill-exemple">EXEMPLE</span>' : ''}</li>`).join('')
+      : '<li class="central-empty">Aucune priorité critique ou élevée ouverte.</li>';
+
+    // Actions en retard
+    sb$('#lateActionsList').innerHTML = aRows.length
+      ? aRows.slice(0, 6).map(a => `<li><strong>${esc(a.action)}</strong><br/><span class="direction-meta">${a.responsible ? `Responsable : ${esc(a.responsible)} · ` : ''}échéance ${esc(a.due_date)}${a.problems ? ` · lié à ${esc(a.problems.ref)}` : ''}</span></li>`).join('')
+      : '<li class="central-empty">Aucune action en retard.</li>';
+
+    const pendingAgents = agents.filter(a => a.quality_status !== 'valide_pour_deploiement').length;
+    sb$('#agentsPendingNote').textContent = `${pendingAgents} agent(s) en attente de validation · ${unackAlerts} alerte(s) non acquittée(s) · export du ${new Date().toLocaleString('fr-FR')}`;
+
+    /* ── Génération de la note DG (Markdown) ── */
+    sb$('#btnExportNote').onclick = () => {
+      const c = JSON.parse(localStorage.getItem('aema_context') || '{}');
+      const lines = [
+        `# Note de synthèse — Direction Générale`,
+        `**${c.company || "M.Y SUCCESS SARL / YANZAMBI RDC"}** — AGROENTERPRISE MANAGER AI`,
+        `Date d'export : ${new Date().toLocaleString('fr-FR')} · Source : base centrale Supabase (xpbclbgfqdeozpgwnszn) · Données internes non certifiées`,
+        ``,
+        `## Résumé`,
+        `- Problèmes ouverts : **${pRows.length}** (dont ${pRows.filter(p => p.priority === 'critique').length} critique(s), ${pRows.filter(p => p.priority === 'elevee').length} élevée(s))`,
+        `- Actions en retard : **${aRows.length}**`,
+        `- Alertes non acquittées : **${unackAlerts}**`,
+        `- Agents IA en attente de validation/déploiement : **${pendingAgents}** sur ${agents.length} au registre`,
+        ``,
+        `## Problèmes critiques et élevés`,
+        ...(crit.length ? crit.map(p => `- **[${p.priority.toUpperCase()}]** ${p.ref} — ${p.title}${p.due_date ? ` (échéance ${p.due_date})` : ''}${p.departments?.name ? ` — ${p.departments.name}` : ''}`) : ['- Aucun']),
+        ``,
+        `## Problèmes ouverts par département`,
+        ...Object.entries(byDept).sort((a,b) => b[1]-a[1]).map(([d, n]) => `- ${d} : ${n}`),
+        ``,
+        `## Actions en retard`,
+        ...(aRows.length ? aRows.slice(0, 15).map(a => `- ${a.action}${a.responsible ? ` — ${a.responsible}` : ''} (échéance ${a.due_date})${a.problems ? ` [${a.problems.ref}]` : ''}`) : ['- Aucune']),
+        ``,
+        `## Points nécessitant une décision de la Direction`,
+        `- Trancher les priorités critiques/élevées ci-dessus (arbitrage ressources).`,
+        `- Valider ou rejeter les agents IA en attente de déploiement avant toute mise en production.`,
+        `- Confirmer les données marquées EXEMPLE restant dans la base (sites, problèmes) et les remplacer par les données réelles.`,
+        ``,
+        `## Limites et fiabilité`,
+        `- Données déclaratives saisies dans le registre ; non rapprochées de QuickBooks/Odoo (intégrations non configurées).`,
+        `- « Comptabilisé » ≠ « déclaré » ≠ « estimé » : aucun chiffre de cette note n'est certifié.`,
+        `- Les lignes marquées EXEMPLE sont des données de démonstration.`,
+        `- Sources : tables problems, actions, alerts, agents — accès horodaté ; journalisation audit_logs active.`
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url; link.download = `note-DG-${today}.md`; link.click();
+      URL.revokeObjectURL(url);
+    };
   } catch (err) {
     if (/jwt|token|401/i.test(err.message)) { sbClear(); sbSession = null; showAuthed(false); setAuthMsg('Session expirée — reconnectez-vous.', true); }
     else setPbMsg(`Erreur de lecture base centrale : ${err.message}`, true);
